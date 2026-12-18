@@ -13,6 +13,10 @@ def get(path, params=None, raw_url=None):
             if e.code >= 500 and i < 2: time.sleep(5); continue
             return {'error': body}
 
+dbg = get('debug_token', {'input_token': TOKEN}).get('data', {})
+exp = dbg.get('expires_at')
+print('合鍵の有効期限:', '期限なし' if exp == 0 else (time.strftime('%Y-%m-%d', time.gmtime(exp)) if exp else f'確認できず {dbg}'))
+if os.environ.get('CHECK_ONLY') == '1': raise SystemExit(0)
 pages = get('me/accounts', {'fields': 'name,instagram_business_account'}).get('data', [])
 ig = [(p['name'], p['instagram_business_account']['id']) for p in pages if p.get('instagram_business_account')]
 if len(ig) != 1: raise SystemExit(f'InstagramアカウントIDを特定できません: {ig} / {pages}')

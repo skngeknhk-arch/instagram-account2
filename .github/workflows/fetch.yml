@@ -1,5 +1,10 @@
 name: Fetch past posts
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: '1 = 合鍵の有効期限の確認だけ（取得しない）'
+        default: '1'
 permissions:
   contents: write
 jobs:
@@ -12,6 +17,7 @@ jobs:
       - name: Fetch
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          CHECK_ONLY: ${{ inputs.check_only }}
         run: python fetch.py
       - name: Save
         run: |
