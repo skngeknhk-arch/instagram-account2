@@ -47,6 +47,9 @@ urls = [img_url(p['id'], f) for f in p['images']]
 print(f"投稿予定: {p['id']}（{st['next']+1}/{len(st['order'])}件目, 画像{len(urls)}枚）\n{p['caption'][:120]}…")
 if DRY:
     print('\n'.join(urls))
+today = datetime.now(timezone(timedelta(hours=9))).strftime('%Y-%m-%d')
+if not DRY and st['history'] and st['history'][-1]['date'][:10] == today:
+    print('本日分は投稿済みのため、何もしません'); raise SystemExit(0)
 if not TOKEN: raise SystemExit('IG_ACCESS_TOKEN が未設定です')
 if not IGID:  # 未設定ならトークンに紐づくFacebookページからInstagramアカウントIDを自動取得
     pages = api('me/accounts', {'fields': 'name,instagram_business_account'}, 'GET').get('data', [])
