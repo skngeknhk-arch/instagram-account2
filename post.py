@@ -71,7 +71,18 @@ else:
         wait_ready(k); kids.append(k)
     cid = api(f'{IGID}/media', {'media_type': 'CAROUSEL', 'children': ','.join(kids), 'caption': p['caption']})['id']
 wait_ready(cid)
-mid = api(f'{IGID}/media_publish', {'creation_id': cid})['id']
+def publish(cid):  # 「公開の準備ができていない」(9007) の場合は待ってやり直す
+    for i in range(6):
+        req = urllib.request.Request(f'https://{HOST}/{VER}/{IGID}/media_publish',
+              data=urllib.parse.urlencode({'creation_id': cid, 'access_token': TOKEN}).encode(), method='POST')
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)['id']
+        except urllib.error.HTTPError as e:
+            body = e.read().decode()
+            if ('9007' in body or '2207027' in body) and i < 5:
+                print(f'公開の準備待ち（{i+1}回目）、20秒後にやり直します'); time.sleep(20); continue
+            raise SystemExit(f'APIエラー {e.code}: {body}')
+mid = publish(cid)
 jst = datetime.now(timezone(timedelta(hours=9))).strftime('%Y-%m-%d %H:%M')
 st['history'] = (st['history'] + [{'date': jst, 'id': p['id'], 'media_id': mid}])[-60:]
 st['next'] += 1
